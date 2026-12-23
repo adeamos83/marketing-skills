@@ -143,14 +143,15 @@ COMMUNICATION TEARDOWN
 [Our company] vs. [Competitor]
 How two [category] talk to the same buyer · Internal · [date]
 
-  What this is / Why it matters / Sources
+  What this is / Why it matters ← at most two short paragraphs
   The Headline Finding          ← the one-sentence gap, stated as a pull quote
   The Scoreboard                ← all dimensions, color-coded, edge column
+  The same pain, written by both sides ← two-row table, below the scoreboard
   1..N. [One section per dimension that matters]
   What NEITHER of us is doing   ← the unclaimed lane
   Where we win, and why it's wasted
   What this means: the N gaps  ← numbered table, gap + fix
-  Appendix: claims on both sides (unverified)
+  Appendix: sources, and claims on both sides (unverified)
 ```
 
 **The scoreboard goes on page one.** It's the spine. Everything after it is evidence.
@@ -230,9 +231,15 @@ pointing at a section.
   the failure mode, and how to score each. Read this during Step 2.
 - `references/document-style.md`: document structure, the visual system, and a working
   docx build script to adapt. Read this during Step 7.
+- `assets/docbuilder.js`: the docx helpers the build script requires (palette, tables,
+  callouts, the `@W` / `@L` / `@N` Edge prefixes). Copy it next to your build script.
 
 ## Requirements
 
 Node.js with the `docx` npm package (imported by `assets/docbuilder.js`), LibreOffice
 (`soffice`) to convert the DOCX to PDF, and poppler (`pdftoppm`, `pdftotext`) for the verify
 step.
+
+On macOS, install LibreOffice with `brew install --cask libreoffice`. If `soffice` is not on
+PATH, the binary is at `/Applications/LibreOffice.app/Contents/MacOS/soffice`. If LibreOffice
+is unavailable, deliver the DOCX and say page-count checks were not run.

@@ -11,6 +11,7 @@
  *
  * Cell prefixes: "@W text" renders green+bold (our side wins)
  *                "@L text" renders red+bold (competitor wins)
+ *                "@N text" renders navy+bold (neutral, neither side wins)
  *
  * docx-js footguns already handled here: US Letter page size, dual table widths in DXA,
  * ShadingType.CLEAR (SOLID renders black), bullet numbering config.
@@ -74,6 +75,12 @@ const NUM = (children) => new Paragraph({
   spacing: { after: 80, line: 268 }
 });
 
+// Bold label followed by regular text in one paragraph: B.LABEL("What this is:", "Both sites...")
+const LABEL = (label, text) => P([
+  T(label + " ", { bold: true, size: 20 }),
+  T(text, { size: 20 })
+]);
+
 const SPACER = (h = 120) => new Paragraph({ text: "", spacing: { after: h } });
 
 const QUOTE = (text, attrib) => new Paragraph({
@@ -134,8 +141,10 @@ const _hcell = (text, w) => _cell(
 /**
  * widths, array of DXA column widths; must sum to CONTENT_W (9360)
  * headers, array of header strings
- * rows, array of arrays of cell strings; prefix "@W "/"@L " to color a cell
+ * rows, array of arrays of cell strings; prefix "@W "/"@L "/"@N " to color a cell
  * opts.italicCols, array of column indices to italicize (for quote columns)
+ * opts.boldFirst, the first column renders bold by default; pass false for two-column
+ *   comparison tables and the voice-of-customer table, where neither column is a label
  */
 const TABLE = (widths, headers, rows, opts = {}) => new Table({
   columnWidths: widths,
@@ -159,8 +168,9 @@ const TABLE = (widths, headers, rows, opts = {}) => new Table({
         let txt = c;
         if (typeof c === 'string' && c.startsWith('@W ')) { color = WIN;  txt = c.slice(3); }
         if (typeof c === 'string' && c.startsWith('@L ')) { color = LOSS; txt = c.slice(3); }
+        if (typeof c === 'string' && c.startsWith('@N ')) { color = NAVY; txt = c.slice(3); }
         return _tcell(txt, widths[i], {
-          bold: i === 0 || color !== "1A1A1A",
+          bold: (opts.boldFirst !== false && i === 0) || color !== "1A1A1A",
           color,
           shade: ri % 2 === 1 ? LIGHT : undefined,
           italics: opts.italicCols ? opts.italicCols.includes(i) : false
@@ -172,6 +182,7 @@ const TABLE = (widths, headers, rows, opts = {}) => new Table({
 
 // ---------- callout ----------
 // Left bar + label default to NAVY. Pass a color only for semantic emphasis.
+// Pass "" as the label for a callout with no label: the label run is skipped.
 const CALLOUT = (label, text, color) => new Table({
   columnWidths: [CONTENT_W],
   width: { size: CONTENT_W, type: WidthType.DXA },
@@ -187,7 +198,7 @@ const CALLOUT = (label, text, color) => new Table({
     children: [_cell(
       new Paragraph({
         children: [
-          T(label + " ", { bold: true, size: 19, color: color || NAVY, allCaps: true }),
+          ...(label ? [T(label + " ", { bold: true, size: 19, color: color || NAVY, allCaps: true })] : []),
           T(text, { size: 19 })
         ],
         spacing: { after: 0, line: 268 }
@@ -253,5 +264,5 @@ const write = (body, outPath, footerLabel) => {
 
 module.exports = {
   NAVY, SLATE, LIGHT, RULE, WIN, LOSS, CONTENT_W,
-  T, P, H1, H2, BULLET, NUM, SPACER, QUOTE, TABLE, CALLOUT, title, write
+  T, P, LABEL, H1, H2, BULLET, NUM, SPACER, QUOTE, TABLE, CALLOUT, title, write
 };

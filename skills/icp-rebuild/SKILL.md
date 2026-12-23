@@ -184,3 +184,7 @@ Everything unresolved goes in the Appendix table, where it has an owner and a bl
 Node.js with the `docx` npm package (imported by `assets/docbuilder.js`), LibreOffice
 (`soffice`) to convert the DOCX to PDF, and poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) for
 the verify step.
+
+On macOS, install LibreOffice with `brew install --cask libreoffice`. If `soffice` is not on
+PATH, the binary is at `/Applications/LibreOffice.app/Contents/MacOS/soffice`. If LibreOffice
+is unavailable, deliver the DOCX and say page-count checks were not run.

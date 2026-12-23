@@ -64,6 +64,8 @@ The longest section. Five sub-parts:
   resonates.
 - **Voice of customer.** A two-column table: **HOW THEY SAY IT** | **HOW [CATEGORY] PEOPLE SAY
   IT, DO NOT USE**. Then the best real quote as a pull quote, labeled as a real client quote.
+  If there are no real customer quotes, omit the pull quote and mark the "how they say it"
+  cells "awaiting validation". Never invent quotes.
   Head the section with the rule: *"No headline ships unless it could plausibly come out of
   [name]'s mouth."*
 - **Fears & objections.** Two-column table: **WHAT THEY'RE THINKING** | **OUR ANSWER**. If an
@@ -146,7 +148,9 @@ document claiming none is lying.
 
 ### Sources
 One short paragraph at the very end. What it was built from, and a single line noting that any
-performance figures are the company's own unverified marketing claims. **This replaces a whole
+performance figures are the company's own unverified marketing claims. If one of the sources
+is a teardown, describe it as "an internal gap analysis". The word "teardown" fails the verify
+check below. **This replaces a whole
 appendix of performance claims**, those belong in the teardown, not here.
 
 ---
@@ -195,7 +199,7 @@ H2 11.5pt.
 
 ## Build & verify
 
-Node + `docx` (run `npm install docx` if it is not already available). Copy
+Node + `docx` (run `npm install docx@9` in the same folder as `build.js`). Copy
 `assets/docbuilder.js` next to the build script. It has the palette and the docx-js footguns
 handled (US Letter, dual table widths, `ShadingType.CLEAR`, bullet numbering). You also need
 LibreOffice (`soffice`) and poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) for the checks below.
@@ -217,14 +221,21 @@ body.push(B.H2("Decision-maker roles"));
 body.push(B.BULLET("Practice owner (primary): Signs the agreement..."));
 body.push(B.TABLE([4680, 4680], ["How they say it", "How vendors say it (do not use)"], [
   ["\u201CNew patients book once and I never see them again.\u201D", "\u201CSuboptimal patient retention\u201D"]
-]));
-body.push(B.QUOTE("\u201C[Paste the best real customer quote here, word for word.]\u201D",
+], { boldFirst: false }));
+// Only when a real customer quote exists. With none, leave this line out and write
+// "awaiting validation" in the "how they say it" cells. Never invent a quote.
+body.push(B.QUOTE("\u201C[A real customer quote, word for word.]\u201D",
                   "real customer quote"));
 
 B.write(body, './icp.docx', "[Company] · Ideal Customer Profile: Independent Dental Clinics");
 ```
 
 Column widths are DXA and must sum to **9360**. The footer label is the running footer text.
+
+`B.TABLE` bolds the first column by default. Pass `{ boldFirst: false }` as the fourth argument
+for two-column comparison tables and the voice-of-customer table, as above. A cell prefixed
+`@N ` renders navy and bold, for neutral emphasis. `B.LABEL("Label:", "text")` gives a
+paragraph with a bold label. `B.CALLOUT("", text)` gives a callout with no label.
 
 ### Verify: all four, every time
 
@@ -242,3 +253,7 @@ Grep the text layer, don't eyeball it. Then actually read the rendered pages: ch
 split badly across a page break and the one-line ICP box sits above section 1.
 
 If page count is over 7, **cut, don't shrink the type.** Go back to the compression rules.
+
+On macOS, install LibreOffice with `brew install --cask libreoffice`. If `soffice` is not on
+PATH, the binary is at `/Applications/LibreOffice.app/Contents/MacOS/soffice`. If LibreOffice
+is unavailable, deliver the DOCX and say the page-count checks were not run.
